@@ -85,7 +85,7 @@ class TestCuposYTope(unittest.TestCase):
 
     def test_sin_clave(self):
         with mock.patch.object(I, "_env", lambda n, d=None: None if n == "ANTHROPIC_API_KEY" else d):
-            self.assertIn("ANTHROPIC_API_KEY", I.disponibilidad("4.4.4.4")["motivo"])
+            self.assertIn("falta la clave", I.disponibilidad("4.4.4.4")["motivo"])
 
     def test_pedido_invalido(self):
         with self.assertRaises(ValueError):

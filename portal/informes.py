@@ -145,7 +145,7 @@ def disponibilidad(ip: str) -> dict:
     if not c["habilitado"]:
         motivo = "La generación de informes está desactivada en este servidor."
     elif not c["con_clave"]:
-        motivo = "Falta configurar ANTHROPIC_API_KEY en el archivo .env del servidor."
+        motivo = "La generación de informes todavía no está activada en este servidor (falta la clave de la API de Anthropic)."
     elif gasto_mes() + RESERVA_USD * (en_curso + 1) > c["tope_mensual"]:
         motivo = "Se alcanzó el tope de gasto mensual. Vuelve a estar disponible el mes que viene."
     elif usados_hoy(ip) >= c["cupo_diario"]:
