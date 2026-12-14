@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor económico Argentina</title>
+<link rel="stylesheet" href="/static/estilos.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+</head>
+<body>
+<header class="barra">
+  <button class="boton-icono" id="plegar" title="Mostrar u ocultar el menú" aria-label="Mostrar u ocultar el menú" aria-expanded="true">☰</button>
+  <div class="marca">
+    <strong>Monitor económico</strong><span class="sub">Argentina · inteligencia económica</span>
+  </div>
+  <div class="estado-global" id="estado-global"></div>
+  <button class="boton-icono" id="tema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">◐</button>
+</header>
+
+<div class="marco">
+<aside class="lateral" id="lateral" aria-label="Navegación principal">
+  <nav>
+    <a href="#monitor" data-vista="monitor" class="nav-item"><span class="ico" aria-hidden="true">▦</span><span class="txt">Monitor general</span></a>
+    <div class="nav-grupo">Módulos</div>
+    <div id="nav-modulos"></div>
+    <div class="nav-grupo">Herramientas</div>
+    <a href="#explorar" data-vista="explorar" class="nav-item"><span class="ico" aria-hidden="true">⌕</span><span class="txt">Explorador de series</span></a>
+    <a href="#herramientas/inflacion" data-vista="herramientas" class="nav-item"><span class="ico" aria-hidden="true">∑</span><span class="txt">Calculadoras y comparadores</span></a>
+    <a href="#fuentes" data-vista="fuentes" class="nav-item"><span class="ico" aria-hidden="true">✓</span><span class="txt">Fuentes y calidad</span></a>
+  </nav>
+</aside>
+
+<main>
+  <!-- MONITOR -->
+  <section id="vista-monitor" class="vista">
+    <div class="encabezado-vista">
+      <h1>Tablero de monitoreo</h1>
+      <p class="secundario">Último dato de cada serie clave, variación contra el dato anterior y contra hace un año. Clic en una tarjeta para abrirla en el explorador.</p>
+    </div>
+    <div id="tarjetas"></div>
+  </section>
+
+  <!-- MÓDULO -->
+  <section id="vista-modulo" class="vista">
+    <div class="encabezado-vista encabezado-modulo">
+      <h1 id="modulo-nombre"></h1>
+      <p class="secundario" id="modulo-descripcion"></p>
+    </div>
+    <nav class="subnav" id="modulo-subnav" aria-label="Secciones del módulo"></nav>
+    <nav class="subnav subnav-2" id="modulo-subnav2" aria-label="Secciones del grupo" hidden></nav>
+    <div id="modulo-contenido"></div>
+  </section>
+
+  <!-- HERRAMIENTAS -->
+  <section id="vista-herramientas" class="vista">
+    <div class="encabezado-vista">
+      <h1>Calculadoras y comparadores</h1>
+      <p class="secundario">Cálculos sobre las series oficiales de la base. Los parámetros quedan en la dirección de la página para compartir el resultado.</p>
+    </div>
+    <nav class="subnav" id="herr-subnav" aria-label="Herramientas"></nav>
+    <div id="herr-contenido"></div>
+  </section>
+
+  <!-- EXPLORADOR -->
+  <section id="vista-explorar" class="vista">
+    <div class="filtros">
+      <input type="search" id="q" placeholder="Buscar series: reservas, IPC, salario, exportaciones…" autocomplete="off">
+      <select id="f-modulo" aria-label="Módulo">
+        <option value="">Todos los módulos</option>
+        <option value="macro">Macroeconomía</option>
+        <option value="comercio">Comercio exterior</option>
+        <option value="regional">Economías regionales</option>
+        <option value="monetaria">Economía monetaria</option>
+      </select>
+      <select id="f-estado" aria-label="Vigencia">
+        <option value="">Toda vigencia</option>
+        <option value="vigente">Solo vigentes</option>
+        <option value="rezagada">Rezagadas</option>
+        <option value="historica">Históricas</option>
+      </select>
+      <select id="f-fuente"><option value="">Todas las fuentes</option></select>
+      <select id="f-categoria"><option value="">Todas las categorías</option></select>
+      <select id="f-frecuencia"><option value="">Toda frecuencia</option></select>
+      <select id="f-orden">
+        <option value="relevancia">Orden: relevancia</option>
+        <option value="recientes">Orden: dato más reciente</option>
+        <option value="largas">Orden: serie más larga</option>
+        <option value="titulo">Orden: título A-Z</option>
+      </select>
+    </div>
+    <div class="explorador">
+      <div class="resultados">
+        <div class="resultados-cabecera"><span id="total"></span></div>
+        <ol id="lista" class="lista"></ol>
+        <button id="mas" class="boton secundario-btn" hidden>Cargar más</button>
+      </div>
+      <div class="panel-grafico" id="panel-grafico">
+        <div class="vacio" id="grafico-vacio">
+          <p><strong>Elegí series de la lista para graficarlas.</strong></p>
+          <p class="secundario">Podés comparar hasta 8. Si tienen unidades distintas se muestran en gráficos separados o como índice base 100.</p>
+        </div>
+        <div id="grafico-contenido" hidden>
+          <div class="controles">
+            <div class="segmentado" id="rango" role="group" aria-label="Rango de fechas">
+              <button data-rango="1">1A</button><button data-rango="3">3A</button><button data-rango="5">5A</button>
+              <button data-rango="10">10A</button><button data-rango="0">Todo</button>
+            </div>
+            <select id="transformacion" aria-label="Transformación">
+              <option value="nivel">Nivel</option>
+              <option value="var">Var. % período anterior</option>
+              <option value="ia">Var. % interanual</option>
+              <option value="indice">Índice (base 100 = inicio del rango)</option>
+              <option value="acum">Var. % acumulada en el año</option>
+              <option value="mm">Media móvil 3 períodos</option>
+              <option value="suma12">Suma móvil 12 meses (flujos)</option>
+              <option value="real">A pesos constantes (IPC)</option>
+              <option value="usd">En dólares (mayorista)</option>
+            </select>
+            <span class="espaciador"></span>
+            <button class="boton secundario-btn" id="ver-tabla">Ver tabla</button>
+            <button class="boton secundario-btn" id="descargar">Descargar CSV</button>
+            <button class="boton secundario-btn" id="compartir" title="Copiar enlace a esta vista">Copiar enlace</button>
+          </div>
+          <ul class="leyenda" id="leyenda"></ul>
+          <p class="aviso" id="aviso" hidden></p>
+          <div id="graficos"></div>
+          <div id="tabla" class="tabla-contenedor" hidden></div>
+          <div id="fichas" class="fichas"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUENTES -->
+  <section id="vista-fuentes" class="vista">
+    <div class="encabezado-vista">
+      <h1>Fuentes de datos</h1>
+      <p class="secundario">Todas las series se descargan desde APIs públicas y se unifican en una base local. Política de fuentes: se prioriza la fuente oficial primaria (INDEC, BCRA) y la serie vigente; Datos Argentina se conserva como repositorio histórico (congelado en 2019).</p>
+    </div>
+    <table class="tabla" id="tabla-fuentes">
+      <thead><tr><th>Fuente</th><th class="num">Series</th><th class="num">Datos</th><th>Actualizado</th><th>Sitio</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <section class="calidad" id="calidad">
+      <h1>Calidad de datos</h1>
+      <p class="secundario">Vigencia de las series por fuente y hallazgos de la auditoría automática (se recalcula en cada reconstrucción de la base). Los valores observados nunca se corrigen: los problemas se informan.</p>
+      <div class="calidad-grid">
+        <div><h2>Vigencia por fuente</h2><table class="tabla" id="tabla-vigencia"></table></div>
+        <div><h2>Vigencia por módulo</h2><table class="tabla" id="tabla-vigencia-modulo"></table></div>
+      </div>
+      <h2>Hallazgos</h2>
+      <div class="tabla-contenedor"><table class="tabla" id="tabla-hallazgos"></table></div>
+      <h2>Indicadores prioritarios sin fuente vigente</h2>
+      <table class="tabla" id="tabla-faltantes"></table>
+    </section>
+    <div class="nota">
+      <h2>Cómo actualizar</h2>
+      <pre>python descargar_series.py
+python construir_base.py</pre>
+      <p class="secundario">El portal toma la base nueva sin reiniciarse.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="tooltip-tarjeta" class="tooltip" hidden></div>
+<script src="/static/app.js"></script>
+<script src="/static/herramientas.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Credenciales: nunca versionar
+.env
+
+# Datos descargados y base generada (se reconstruyen con los scripts)
+datos/
+
+# Entorno de Python
+.venv/
+__pycache__/
+*.pyc
+
+# Configuración local de Claude Code (rutas de esta máquina)
+.claude/
