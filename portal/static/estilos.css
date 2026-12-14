@@ -319,3 +319,23 @@ body.plegado .nav-item { justify-content: center; padding: 8px 0; }
 .fuentes-ficha table { font-size: 12px; margin-top: 6px; }
 .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .barra-dashboard [hidden] { display: none !important; }
+
+/* Informes a pedido */
+.form-informe { display: flex; flex-direction: column; gap: 12px; }
+.campo-ancho { min-width: 0; }
+.form-informe textarea { background: var(--superficie); color: var(--tinta); border: 1px solid var(--borde); border-radius: 6px;
+  padding: 8px 10px; font: inherit; resize: vertical; min-height: 96px; }
+.ejemplos-informe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { border: 1px solid var(--borde); background: transparent; color: var(--tinta); border-radius: 999px; padding: 4px 10px;
+  font-size: 12px; cursor: pointer; text-align: left; border-radius: 8px; }
+.chip:hover { background: var(--hover); }
+.fila-envio { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.boton-primario:disabled { opacity: .45; cursor: not-allowed; }
+#estado-informe:not(:empty) { margin-top: 14px; border-top: 1px solid var(--borde); padding-top: 12px; }
+.pasos-informe { margin: 6px 0 0; padding-left: 20px; font-size: 13px; color: var(--tinta-2); }
+.pasos-informe li.actual { color: var(--tinta); font-weight: 500; }
+.pasos-informe li.actual::after { content: " …"; animation: parpadeo 1.2s infinite; }
+@keyframes parpadeo { 50% { opacity: .2; } }
+.informe-listo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.informe-listo a.boton { text-decoration: none; display: inline-flex; align-items: center; }
+#mis-informes .tabla td:last-child { text-align: right; white-space: nowrap; }

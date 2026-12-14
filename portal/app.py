@@ -14,7 +14,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -24,6 +24,7 @@ from portal import regional
 from portal import observatorio as obs
 from portal import cadenas as cad
 from portal import herramientas as hz
+from portal import informes as inf
 
 RAIZ = Path(__file__).resolve().parent
 DB = Path(os.environ.get("PORTAL_DB", RAIZ.parent / "datos" / "portal.sqlite"))
@@ -790,6 +791,47 @@ def herramienta_indicador(a: str, op: str = "", b: str | None = None, ta: str = 
         return _herramienta(calcular)
     except HTTPException as e:
         return {"error": e.detail}
+
+
+
+# ---------------------------------------------------------------- informes a pedido (Claude + PDF)
+
+def _ip(request: Request) -> str:
+    # detrás de un proxy (Fly.io) la IP real viene en la cabecera; solo se usa, con hash, para el cupo diario
+    return request.headers.get("fly-client-ip") or (request.client.host if request.client else None) or "local"
+
+
+@app.get("/api/informes/estado")
+def informes_disponibilidad(request: Request):
+    return inf.disponibilidad(_ip(request))
+
+
+@app.post("/api/informes")
+def informes_crear(request: Request, cuerpo: dict = Body(...)):
+    try:
+        return inf.crear(str(cuerpo.get("pedido") or ""), _ip(request))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except PermissionError as e:
+        raise HTTPException(429, str(e))
+
+
+@app.get("/api/informes/{iid}")
+def informes_estado(iid: str):
+    t = inf.estado(iid)
+    if not t:
+        raise HTTPException(404, "Informe inexistente")
+    return t
+
+
+@app.get("/api/informes/{iid}/pdf")
+def informes_pdf(iid: str):
+    ruta = inf.ruta_pdf(iid)
+    if not ruta:
+        raise HTTPException(404, "El PDF no está disponible")
+    t = inf.estado(iid) or {}
+    nombre = re.sub(r"[^\w\-]+", "_", (t.get("titulo") or "informe"), flags=re.UNICODE).strip("_")[:80] or "informe"
+    return FileResponse(ruta, media_type="application/pdf", filename=f"{nombre}.pdf")
 
 
 app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")

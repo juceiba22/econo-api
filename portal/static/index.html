@@ -26,6 +26,7 @@
     <div class="nav-grupo">Herramientas</div>
     <a href="#explorar" data-vista="explorar" class="nav-item"><span class="ico" aria-hidden="true">⌕</span><span class="txt">Explorador de series</span></a>
     <a href="#herramientas/inflacion" data-vista="herramientas" class="nav-item"><span class="ico" aria-hidden="true">∑</span><span class="txt">Calculadoras y comparadores</span></a>
+    <a href="#informes" data-vista="informes" class="nav-item"><span class="ico" aria-hidden="true">✎</span><span class="txt">Informes a pedido</span></a>
     <a href="#fuentes" data-vista="fuentes" class="nav-item"><span class="ico" aria-hidden="true">✓</span><span class="txt">Fuentes y calidad</span></a>
   </nav>
 </aside>
@@ -132,6 +133,15 @@
   </section>
 
   <!-- FUENTES -->
+  <!-- INFORMES -->
+  <section id="vista-informes" class="vista">
+    <div class="encabezado-vista">
+      <h1>Informes a pedido</h1>
+      <p class="secundario">Describí qué querés analizar y recibí un informe en PDF con gráficos, armado con las series oficiales del portal y del observatorio regional.</p>
+    </div>
+    <div id="informes-contenido"></div>
+  </section>
+
   <section id="vista-fuentes" class="vista">
     <div class="encabezado-vista">
       <h1>Fuentes de datos</h1>
@@ -166,5 +176,6 @@ python construir_base.py</pre>
 <div id="tooltip-tarjeta" class="tooltip" hidden></div>
 <script src="/static/app.js"></script>
 <script src="/static/herramientas.js"></script>
+<script src="/static/informes.js"></script>
 </body>
 </html>

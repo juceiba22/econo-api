@@ -1,0 +1,44 @@
+# Configuración de Fly.io. Cambiá "app" por un nombre libre (es el subdominio: <app>.fly.dev).
+app = "monitor-economico-ar"
+primary_region = "iad"          # Ashburn (EE.UU.): la región habilitada más cercana a Argentina
+
+[build]
+
+[env]
+  PORT = "8080"
+  DATA_DIR = "/data"
+  PORTAL_DB = "/data/portal.sqlite"
+  OBSERVATORIO_DB = "/data/observatorio.sqlite"
+  INFORMES_DIR = "/data/informes"
+  DATOS_URL = "https://github.com/juceiba22/econo-api/releases/download/datos-2026-12-14/bases-2026-12-14.zip"
+  DATOS_SHA256 = "d4cd7e1e4337789d88cce5c84e8e56c6df15540a8e44a577cf83753569c1f4db"
+  # Límites de los informes con IA (la clave va con: fly secrets set ANTHROPIC_API_KEY=...)
+  INFORMES_CUPO_DIARIO = "3"
+  INFORMES_TOPE_MENSUAL_USD = "20"
+
+[mounts]
+  source = "datos"
+  destination = "/data"
+  initial_size = "3gb"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"     # se apaga sin tráfico: casi no cobra cómputo
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+
+  [[http_service.checks]]
+    grace_period = "300s"         # la primera vez descarga y extrae ~1 GB
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/api/informes/estado"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

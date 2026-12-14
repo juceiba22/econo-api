@@ -1,0 +1,12 @@
+# Nunca a la imagen: credenciales, datos locales, entorno y control de versiones
+.env
+.env.*
+!.env.example
+datos/
+.venv/
+.git/
+.claude/
+__pycache__/
+*.pyc
+tests/
+docs/

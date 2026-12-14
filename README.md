@@ -65,6 +65,9 @@ vuelve a bajar todo lo demás; `--forzar` re-baja todo.
 - **Calculadoras y comparadores**: inflación, salario real, tasa real, plazo fijo vs. inflación, comparador de costos,
   comparador de series y constructor de indicadores (operaciones de lista cerrada, sin fórmulas libres).
 - **Fuentes y calidad**: vigencia por fuente y módulo, hallazgos de calidad e indicadores faltantes.
+- **Informes a pedido** (opcional): el usuario describe qué quiere analizar y Claude arma un PDF con gráficos usando
+  solo las bases del portal. Requiere `ANTHROPIC_API_KEY` en `.env`; cupo diario y tope de gasto mensual configurables.
+  Ver `docs/INFORMES_IA.md`.
 - API JSON documentada en `/api/docs`.
 
 - **Observatorio de economías regionales** (módulo Economías regionales): 25 cadenas productivas con ficha y tableros
@@ -72,7 +75,7 @@ vuelve a bajar todo lo demás; `--forzar` re-baja todo.
   vitivinicultura. Ver `docs/OBSERVATORIO_REGIONAL.md`.
 
 Documentación: `docs/ENTREGA_FINAL.md` (índice), `docs/FORMULAS.md`, `docs/INVENTARIO_COBERTURA.md`,
-`docs/INFORME_CALIDAD.md`, `docs/FUENTES_RECOMENDADAS.md` y un informe por etapa (`docs/ETAPA_*.md`).
+`docs/INFORME_CALIDAD.md`, `docs/FUENTES_RECOMENDADAS.md`, `docs/INFORMES_IA.md` y un informe por etapa (`docs/ETAPA_*.md`).
 
 ## Estructura
 
@@ -89,6 +92,8 @@ portal/regional.py         agregados demográficos por códigos INDEC
 portal/cadenas.py          catálogo extensible de cadenas productivas
 portal/observatorio.py     paneles del observatorio (cadenas, cruces con IPC e ITCRM)
 portal/herramientas.py     cálculos de las calculadoras y comparadores
+portal/informes.py         informes a pedido: bucle con Claude, herramientas sobre las bases, cupos y gasto
+portal/informe_pdf.py      Markdown + gráficos (matplotlib) → PDF (reportlab)
 portal/static/             frontend (HTML + JS + ECharts)
 tests/                     pruebas unitarias, de integridad y de seguridad
 ```

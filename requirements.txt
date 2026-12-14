@@ -13,3 +13,8 @@ pandas==3.1.2
 openpyxl==3.1.5      # .xlsx (OEDE, BCRA); lo usa pandas
 xlrd==2.0.2          # .xls (INDEC, Mercado Central)
 pyxlsb==1.0.10       # .xlsb (INDEC, origen provincial de las exportaciones)
+
+# Informes a pedido (Claude + PDF)
+anthropic==2.20.0
+reportlab==5.1.3
+matplotlib==3.11.2

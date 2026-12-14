@@ -113,6 +113,7 @@ async function enrutar() {
   mostrarVista(vista);
   if (vista === "monitor" && !monitorCargado) cargarMonitor();
   if (vista === "fuentes") cargarFuentes();
+  if (vista === "informes") mostrarInformes();
   if (vista === "explorar") {
     if (!explorarIniciado) iniciarExplorador();
     const ids = (params.get("s") || "").split(",").filter(Boolean);
