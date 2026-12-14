@@ -26,6 +26,10 @@ Con la API activa, el IPC se toma de ahí y se omite el CSV.
 ## Uso
 
 ```powershell
+# 0. Entorno (Python 3.14) y dependencias
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+
 # 1. Descargar todo (reanudable: si se corta, se vuelve a correr y sigue)
 python descargar_series.py
 
