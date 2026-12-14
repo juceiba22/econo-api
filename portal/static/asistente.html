@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente · Monitor económico Argentina</title>
+<link rel="stylesheet" href="/static/estilos.css">
+<link rel="stylesheet" href="/static/asistente.css">
+</head>
+<body class="pagina-asistente">
+<header class="cab-asistente">
+  <a class="marca-asistente" href="/" title="Ir al portal"><strong>Monitor económico</strong><span>Asistente de datos</span></a>
+  <div class="acciones-cab">
+    <button class="boton" id="nueva" type="button">Nueva conversación</button>
+    <a class="boton" href="/">Ver el portal</a>
+    <button class="boton-icono" id="tema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">◐</button>
+  </div>
+</header>
+
+<main class="chat" id="chat" aria-live="polite">
+  <section class="bienvenida" id="bienvenida">
+    <h1>¿Qué necesitás saber de la economía argentina?</h1>
+    <p>Preguntá por un dato, pedí una base para descargar en Excel o CSV, o armá un informe en PDF con gráficos.
+      Todo sale de las series oficiales del portal (INDEC, BCRA, Ministerio de Economía y fuentes regionales).</p>
+    <div class="cifras" id="cifras" hidden>
+      <div><strong id="c-bases"></strong><span>bases de datos integradas</span></div>
+      <div><strong id="c-variables"></strong><span>variables</span></div>
+      <div><strong id="c-datos"></strong><span>millones de datos</span></div>
+    </div>
+    <div class="sugerencias" id="sugerencias"></div>
+  </section>
+  <div id="mensajes"></div>
+</main>
+
+<form class="entrada-chat" id="form">
+  <div class="caja-entrada">
+    <textarea id="mensaje" rows="1" maxlength="2000" placeholder="Escribí tu consulta…" aria-label="Mensaje"></textarea>
+    <button class="boton boton-primario" id="enviar" type="submit">Enviar</button>
+  </div>
+  <p class="pie-chat" id="pie">Las respuestas las genera una IA (Claude, de Anthropic) consultando la base del portal. Verificá las cifras antes de citarlas y no incluyas datos personales.</p>
+</form>
+
+<script src="/static/asistente.js"></script>
+</body>
+</html>

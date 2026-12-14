@@ -1,3 +1,41 @@
+# Asistente con IA: datos, descargas e informes
+
+La página `/asistente` es un chat. El usuario conversa con Claude, que lo guía para obtener tres cosas:
+
+1. **Datos puntuales.** Por ejemplo, "¿cuánto fue la inflación de octubre?". Cada cifra sale de una herramienta, con su
+   fecha y su fuente.
+2. **Descargas de bases en CSV o XLSX.** Pueden ser hasta 60 series del portal o tablas del observatorio, con filtros:
+   - precios del Mercado Central;
+   - producción agrícola por departamento;
+   - exportaciones por provincia, rubro y país;
+   - empleo por rama;
+   - indicadores sectoriales;
+   - vitivinicultura.
+
+   Cada archivo trae metadatos y fuentes: la URL y el sha256 de cada archivo original. Las descargas no usan IA, porque
+   el modelo solo elige qué pedir, y se borran a las 48 horas (`portal/exportar.py`).
+3. **Informes en PDF.** El chat ayuda a precisar el pedido y muestra una tarjeta con la consigna. El informe se genera
+   recién cuando el usuario toca "Generar informe", y usa el circuito descrito más abajo.
+
+**Un modelo por tarea:**
+
+| Tarea | Modelo | Por qué |
+|---|---|---|
+| Conversación y guía (`INFORMES_CHAT_MODELO`) | Sonnet 5.5, esfuerzo `low` | Rápido, maneja bien las herramientas, sale unos US$ 0,015 por mensaje |
+| Informe en PDF (`INFORMES_MODELO`) | Opus 5.5, esfuerzo `medium` | Análisis largo y riguroso, unos US$ 0,65 por informe |
+| Descargas | Ninguno | Consulta directa y validada a la base |
+
+**Límites y datos guardados:**
+- Cada visitante tiene un cupo de mensajes por día (`INFORMES_CHAT_MENSAJES_DIA`, por defecto 40).
+- El chat suma al mismo tope de gasto mensual que los informes.
+- Las conversaciones se guardan en `datos/informes/chats/`.
+
+**Lo que no está:** la base tiene las tasas agregadas de la EPH, no los microdatos individuales. El asistente lo aclara
+y remite al sitio del INDEC.
+
+**Costo de una conversación típica:** unos 6 mensajes con Sonnet 5.5 cuestan alrededor de US$ 0,10. Si termina en un
+informe, se suman unos US$ 0,65 de Opus 5.5.
+
 # Informes a pedido con IA
 
 El usuario escribe qué quiere analizar ("salario real desde 2017 por sector", "situación de la cadena del limón") y

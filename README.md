@@ -65,6 +65,8 @@ vuelve a bajar todo lo demás; `--forzar` re-baja todo.
 - **Calculadoras y comparadores**: inflación, salario real, tasa real, plazo fijo vs. inflación, comparador de costos,
   comparador de series y constructor de indicadores (operaciones de lista cerrada, sin fórmulas libres).
 - **Fuentes y calidad**: vigencia por fuente y módulo, hallazgos de calidad e indicadores faltantes.
+- **Asistente IA** (`/asistente`, opcional): chat con Claude que responde datos puntuales, prepara descargas en
+  CSV/XLSX (series y tablas del observatorio) y guía el pedido de informes en PDF.
 - **Informes a pedido** (opcional): el usuario describe qué quiere analizar y Claude arma un PDF con gráficos usando
   solo las bases del portal. Requiere `ANTHROPIC_API_KEY` en `.env`; cupo diario y tope de gasto mensual configurables.
   Ver `docs/INFORMES_IA.md`.
@@ -94,6 +96,8 @@ portal/observatorio.py     paneles del observatorio (cadenas, cruces con IPC e I
 portal/herramientas.py     cálculos de las calculadoras y comparadores
 portal/informes.py         informes a pedido: bucle con Claude, herramientas sobre las bases, cupos y gasto
 portal/informe_pdf.py      Markdown + gráficos (matplotlib) → PDF (reportlab)
+portal/chat.py             asistente conversacional (Claude + herramientas, respuesta en vivo por SSE)
+portal/exportar.py         descargas CSV/XLSX de series y tablas del observatorio (sin IA)
 portal/static/             frontend (HTML + JS + ECharts)
 tests/                     pruebas unitarias, de integridad y de seguridad
 ```

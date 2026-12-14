@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from portal import catalogo
@@ -25,6 +25,8 @@ from portal import observatorio as obs
 from portal import cadenas as cad
 from portal import herramientas as hz
 from portal import informes as inf
+from portal import chat as asistente
+from portal import exportar as exp
 
 RAIZ = Path(__file__).resolve().parent
 DB = Path(os.environ.get("PORTAL_DB", RAIZ.parent / "datos" / "portal.sqlite"))
@@ -832,6 +834,62 @@ def informes_pdf(iid: str):
     t = inf.estado(iid) or {}
     nombre = re.sub(r"[^\w\-]+", "_", (t.get("titulo") or "informe"), flags=re.UNICODE).strip("_")[:80] or "informe"
     return FileResponse(ruta, media_type="application/pdf", filename=f"{nombre}.pdf")
+
+
+
+_cache_cifras: dict = {}
+_TABLAS_OBS = ("precio_mayorista", "produccion_agricola", "exportacion_origen", "empleo_rama", "hecho_sectorial",
+               "vitivinicola_superficie", "vitivinicola_uva", "vitivinicola_depto")
+
+
+@app.get("/api/cifras")
+def cifras():
+    """Tamaño de lo integrado: conjuntos de datos, variables y datos (portal + observatorio). Se recalcula si cambia una base."""
+    clave = (DB.stat().st_mtime if DB.exists() else 0, obs.version())
+    if clave in _cache_cifras:
+        return _cache_cifras[clave]
+    with conexion() as con:
+        bases = con.execute("SELECT COUNT(DISTINCT fuente || '|' || IFNULL(categoria, '')) FROM series").fetchone()[0]
+        variables = con.execute("SELECT COUNT(*) FROM series").fetchone()[0]
+        datos = con.execute("SELECT IFNULL(SUM(datos), 0) FROM fuentes").fetchone()[0]
+    try:
+        with obs.conexion() as o:
+            bases += o.execute("SELECT COUNT(DISTINCT conjunto) FROM fuente_archivo").fetchone()[0]
+            variables += o.execute("SELECT COUNT(*) FROM mecon_variable").fetchone()[0]
+            datos += sum(o.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in _TABLAS_OBS)
+    except obs.SinObservatorio:
+        pass
+    _cache_cifras.clear()
+    _cache_cifras[clave] = {"bases": bases, "variables": variables, "datos": datos}
+    return _cache_cifras[clave]
+
+
+# ---------------------------------------------------------------- asistente conversacional y descargas
+
+@app.get("/api/asistente/estado")
+def asistente_estado(request: Request):
+    return asistente.disponibilidad(_ip(request))
+
+
+@app.post("/api/asistente")
+def asistente_mensaje(request: Request, cuerpo: dict = Body(...)):
+    eventos = asistente.responder(str(cuerpo.get("mensaje") or ""), cuerpo.get("conversacion"), _ip(request))
+    return StreamingResponse(eventos, media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/descargas/{archivo}")
+def descarga(archivo: str):
+    ruta = exp.ruta(archivo)
+    if not ruta:
+        raise HTTPException(404, "El archivo no existe o venció")
+    tipo = "text/csv" if archivo.endswith(".csv") else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    return FileResponse(ruta, media_type=tipo, filename=f"monitor-economico-{archivo[:8]}{ruta.suffix}")
+
+
+@app.get("/asistente")
+def pagina_asistente():
+    return FileResponse(RAIZ / "static" / "asistente.html")
 
 
 app.mount("/static", StaticFiles(directory=RAIZ / "static"), name="static")
